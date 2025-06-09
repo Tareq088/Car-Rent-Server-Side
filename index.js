@@ -24,6 +24,13 @@ const client = new MongoClient(uri, {
 async function run() {
   try {
     const carsCollection = client.db("carsDB").collection("cars");
+              //insert (post)
+    app.post("/cars", async(req,res)=>{
+      const car=req.body;
+      console.log(car);
+      const result = await carsCollection.insertOne(car);
+      res.send(result)
+    })
     // Send a ping to confirm a successful connection
     console.log("Pinged your deployment. You successfully connected to MongoDB!");
   } finally {
