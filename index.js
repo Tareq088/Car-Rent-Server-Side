@@ -24,6 +24,7 @@ const client = new MongoClient(uri, {
 async function run() {
   try {
     const carsCollection = client.db("carsDB").collection("cars");
+
               //insert (post)
     app.post("/cars", async(req,res)=>{
       const car=req.body;
@@ -31,6 +32,18 @@ async function run() {
       const result = await carsCollection.insertOne(car);
       res.send(result)
     })
+            // get all cars only
+    app.get("/cars", async(req,res)=>{
+      const result = await carsCollection.find().toArray();
+      res.send(result)
+    })
+                // get available cars only
+    app.get("/available-cars", async(req,res)=>{
+      const query = {availability: "Yes"};
+      const result = await carsCollection.find(query).toArray();
+      res.send(result)
+    })
+
     // Send a ping to confirm a successful connection
     console.log("Pinged your deployment. You successfully connected to MongoDB!");
   } finally {
