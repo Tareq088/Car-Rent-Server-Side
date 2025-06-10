@@ -39,9 +39,22 @@ async function run() {
     })
                 // get available cars only
     app.get("/available-cars", async(req,res)=>{
-      const query = {availability: "Yes"};
-      const result = await carsCollection.find(query).toArray();
-      res.send(result)
+      const {searchParams} = req.query;
+    
+      console.log(searchParams);
+      const filter = {availability: "Yes"};
+        if(req.query.searchParams){
+        filter.model_no = {$regex:req.query.searchParams, $options:"i"};
+      }
+      const result = await carsCollection.find(filter).toArray();
+      res.send(result);
+    })
+            // car-details (by id)
+    app.get("/carDetail/:id", async(req,res)=>{
+      const id = req.params.id;
+      const query= {_id: new ObjectId(id)};
+      const result = await carsCollection.findOne(query);
+      res.send(result);
     })
 
     // Send a ping to confirm a successful connection
