@@ -34,9 +34,15 @@ async function run() {
     })
             // get all cars only
     app.get("/cars", async(req,res)=>{
-      const result = await carsCollection.find().toArray();
-      res.send(result)
+      const {email} = req.query;
+      console.log(email)
+      // let query = {email: email};
+      let query = {};
+      if(email) query = {email: email};
+      const result = await carsCollection.find(query).toArray();
+      res.send(result);
     })
+      
                 // get available cars only
     app.get("/available-cars", async(req,res)=>{
       // const {searchParams} = req.query;
@@ -73,6 +79,13 @@ async function run() {
       const query= {_id: new ObjectId(id)};
       const result = await carsCollection.findOne(query);
       res.send(result);
+    })
+    app.delete("/cars/:id", async(req,res)=>{
+      const id = req.params.id;
+      // console.log("deletedid",id)
+      const query = {_id: new ObjectId(id)};
+      const result= await carsCollection.deleteOne(query);
+      res.send(result)
     })
 
     // Send a ping to confirm a successful connection
