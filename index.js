@@ -39,14 +39,32 @@ async function run() {
     })
                 // get available cars only
     app.get("/available-cars", async(req,res)=>{
-      const {searchParams} = req.query;
-    
-      console.log(searchParams);
-      const filter = {availability: "Yes"};
-        if(req.query.searchParams){
-        filter.model_no = {$regex:req.query.searchParams, $options:"i"};
+      // const {searchParams} = req.query;
+      // console.log(searchParams);
+      let sortOrder = 1;
+      // console.log(req.query.sort)
+      if(req.query.sort == "des"){
+        sortOrder = -1;
       }
-      const result = await carsCollection.find(filter).toArray();
+      if(req.query.sort == "asc"){
+        sortOrder = 1;
+      }
+      let filter = {availability: "Yes"};
+      if(req.query.searchParams){
+          filter = {
+          availability: "Yes",
+          $or:[
+            {model_no:{$regex:req.query.searchParams, $options:"i"}},
+            {location:{$regex:req.query.searchParams, $options:"i"}}
+          ]
+      };
+      }
+                        // ekta diye filter kora
+      // if(req.query.searchParams){
+      //   filter.model_no = {$regex:req.query.searchParams, $options:"i"};
+      // }
+      console.log("sortOreder", sortOrder)
+      const result = await carsCollection.find(filter).sort({Daily_Rent: sortOrder}) .toArray();
       res.send(result);
     })
             // car-details (by id)
