@@ -80,6 +80,19 @@ async function run() {
       const result = await carsCollection.findOne(query);
       res.send(result);
     })
+                  // patch diye data update korbo
+    app.patch("/cars/:id", async(req,res)=>{
+      const {id} = req.params;
+      const query = {_id: new ObjectId(id)};
+      const updateCarData = req.body;
+      const {model_no, Daily_Rent, availability, registration_no, features, description, photo, location} =  updateCarData || {};
+      const updateDoc ={
+        $set: {model_no, Daily_Rent, availability, registration_no, features, description, photo, location}
+      }
+      const options = {upsert: true};
+      const result = await carsCollection.updateOne(query, updateDoc, options);
+      res.send(result);
+    })
     app.delete("/cars/:id", async(req,res)=>{
       const id = req.params.id;
       // console.log("deletedid",id)
