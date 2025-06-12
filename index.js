@@ -24,7 +24,8 @@ const client = new MongoClient(uri, {
 async function run() {
   try {
     const carsCollection = client.db("carsDB").collection("cars");
-
+    const bookingsCollection = client.db("carsDB").collection("bookings");
+                  //cars data
               //insert (post)
     app.post("/cars", async(req,res)=>{
       const car=req.body;
@@ -93,11 +94,19 @@ async function run() {
       const result = await carsCollection.updateOne(query, updateDoc, options);
       res.send(result);
     })
+              //delete kora
     app.delete("/cars/:id", async(req,res)=>{
       const id = req.params.id;
       // console.log("deletedid",id)
       const query = {_id: new ObjectId(id)};
       const result= await carsCollection.deleteOne(query);
+      res.send(result)
+    })
+                //booking er info
+    app.post("/bookings", async(req,res)=>{
+      const bookingInfo = req.body;
+      console.log(bookingInfo)
+      const result = await bookingsCollection.insertOne(bookingInfo);
       res.send(result)
     })
 
