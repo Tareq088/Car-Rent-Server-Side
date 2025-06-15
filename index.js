@@ -109,6 +109,30 @@ async function run() {
       const result = await bookingsCollection.insertOne(bookingInfo);
       res.send(result)
     })
+              //booking data get
+    app.get("/bookings", async(req,res)=>{
+     const {email} = req.query;
+      console.log(email)
+      // let query = {email: email};
+      let query = {};
+      if(email) query = {applicant: email};
+      const result = await bookingsCollection.find(query).toArray();
+      res.send(result);
+    })
+            // patch kore status change korbo
+    app.patch("/bookings/:id", async(req,res)=>{
+      const id = req.params.id;
+      const filter = {_id: new ObjectId(id)};
+      const options = {upsert:true};
+      const statusChange = req.body.status;
+      const updateDoc = {
+        $set:{
+          status: statusChange,
+        }
+      };
+      const result = await bookingsCollection.updateOne(filter, updateDoc, options);
+      res.send(result)
+    })
 
     // Send a ping to confirm a successful connection
     console.log("Pinged your deployment. You successfully connected to MongoDB!");
