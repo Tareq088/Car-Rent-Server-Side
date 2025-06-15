@@ -117,6 +117,17 @@ async function run() {
       let query = {};
       if(email) query = {applicant: email};
       const result = await bookingsCollection.find(query).toArray();
+          //bookingsCollection er Booking_Id = carsCollection er _id
+              // const {Daily_Rent, availability, description,location,totalCost
+              //                                     features, model_no, photo, registration_no} =  updatedCarData || {};
+      for (const booking of result){
+        const Booking_Id = booking.Booking_Id;
+        const carQuery = {_id: new ObjectId(Booking_Id)};
+        const car = await carsCollection.findOne(carQuery);
+        booking.Daily_Rent = car.Daily_Rent;
+        booking.model_no = car.model_no;
+        booking.availability = car.availability;
+      }
       res.send(result);
     })
             // patch kore status change korbo
@@ -124,11 +135,12 @@ async function run() {
       const id = req.params.id;
       const filter = {_id: new ObjectId(id)};
       const options = {upsert:true};
-      const statusChange = req.body.status;
+      //const statusChange = req.body.status;
+      //const updateDoc = {$set:{status:statusChange}}
+      // req.body te {status: "Cancel"} othoba {start_Date:startDate, end_Date:endDate, totalCost} asbe.
+      const updateData = req.body;
       const updateDoc = {
-        $set:{
-          status: statusChange,
-        }
+        $set: updateData
       };
       const result = await bookingsCollection.updateOne(filter, updateDoc, options);
       res.send(result)
