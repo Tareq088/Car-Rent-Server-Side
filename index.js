@@ -43,6 +43,11 @@ async function run() {
       const result = await carsCollection.find(query).toArray();
       res.send(result);
     })
+            // get recent 6 cars
+    app.get("/recent-cars", async(req,res)=>{
+      const result = await carsCollection.find().sort({add_Time: -1}).limit(6).toArray();
+      res.send(result);
+    })
       
                 // get available cars only
     app.get("/available-cars", async(req,res)=>{
