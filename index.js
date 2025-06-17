@@ -26,30 +26,39 @@ async function run() {
     const carsCollection = client.db("carsDB").collection("cars");
     const bookingsCollection = client.db("carsDB").collection("bookings");
                   //cars data
-              //insert (post)
+              //insert (post) (add car)
     app.post("/cars", async(req,res)=>{
       const car=req.body;
       console.log(car);
       const result = await carsCollection.insertOne(car);
       res.send(result)
     })
-            // get all cars only
+            // get all cars only (my cars page e)
     app.get("/cars", async(req,res)=>{
       const {email} = req.query;
       console.log(email)
       // let query = {email: email};
       let query = {};
       if(email) query = {email: email};
-      const result = await carsCollection.find(query).toArray();
+                //sorting
+      let sortOrder = 1;
+      // console.log(req.query.sort)
+      if(req.query.sort == "des"){
+        sortOrder = -1;
+      }
+      if(req.query.sort == "asc"){
+        sortOrder = 1;
+      }
+      const result = await carsCollection.find(query).sort({Daily_Rent: sortOrder}).toArray();
       res.send(result);
     })
-            // get recent 6 cars
+            // get recent 6 cars (home page e)
     app.get("/recent-cars", async(req,res)=>{
-      const result = await carsCollection.find().sort({add_Time: -1}).limit(6).toArray();
+      const result = await carsCollection.find().sort({add_Time: -1}).limit(8).toArray();
       res.send(result);
     })
       
-                // get available cars only
+                // get available cars only (available,location,model, price low to high, price hight to low)
     app.get("/available-cars", async(req,res)=>{
       // const {searchParams} = req.query;
       // console.log(searchParams);
@@ -75,9 +84,20 @@ async function run() {
       // if(req.query.searchParams){
       //   filter.model_no = {$regex:req.query.searchParams, $options:"i"};
       // }
-      console.log("sortOreder", sortOrder)
+      // console.log("sortOreder", sortOrder)
       const result = await carsCollection.find(filter).sort({Daily_Rent: sortOrder}) .toArray();
       res.send(result);
+    })
+                // book confirm korle booking_count er value 1 kore increment hbe
+    app.patch("/available-cars/:id/increment", async(req,res)=>{
+      const {id} = req.params;
+      const query = {_id: new ObjectId(id)};
+      const updateDoc = {
+        $inc: {booking_Count : 1}
+      };
+      const options = {upsert:true} ;
+      const result = await carsCollection.updateOne(query,updateDoc,options);
+      res.send(result)
     })
             // car-details (by id)
     app.get("/carDetail/:id", async(req,res)=>{
