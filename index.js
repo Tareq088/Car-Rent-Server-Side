@@ -3,12 +3,13 @@ const express = require('express');
 const cors = require('cors');
 const { MongoClient, ServerApiVersion,ObjectId } = require('mongodb');
 const app = express();
+              // firebase er servie account theke
+const admin = require("firebase-admin");
+const serviceAccount = require("./firebase-adminsdk.json");
 const port = process.env.PORT || 3000;
-
         //middleware
 app.use(cors());
 app.use(express.json());
-
         //mongo db er coder copy,paste
 const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASS}@cluster0.taikvqz.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0`;
 
@@ -20,7 +21,36 @@ const client = new MongoClient(uri, {
     deprecationErrors: true,
   }
 });
-
+              // firebase er servie account theke
+admin.initializeApp({
+  credential: admin.credential.cert(serviceAccount)
+});
+              // verify firebase token
+const verifyFirebaseToken = async(req,res,next) =>{
+  const authHeader = req.headers?.authorization;
+  if(!authHeader || !authHeader.startsWith("Bearer")){
+    return res.status(401).send({message: "Unauthorized access"})
+  }
+  const token = authHeader.split(" ")[1];
+  // console.log(token)
+  try{
+    const decoded = await admin.auth().verifyIdToken(token);
+    console.log("decoded:", decoded);
+    req.tokenEmail = decoded?.email;
+    next();
+  }
+  catch(error){
+    // decode korte na parle, ot token ta valid kina
+    return res.status(401).send({message: "Unauthorized Access"})
+  }
+}
+                  // email verify niche bar bar na kore 1 jaigate korlam middleware hisebe
+const verifyTokenEmail = async(req,res,next)=>{
+  if(req.tokenEmail != req.query.email){
+    return res.status(403).send({message:"Forbidden Access"})
+  }
+  next();
+}
 async function run() {
   try {
     const carsCollection = client.db("carsDB").collection("cars");
@@ -34,10 +64,17 @@ async function run() {
       res.send(result)
     })
             // get all cars only (my cars page e)
-    app.get("/cars", async(req,res)=>{
+    app.get("/cars",verifyFirebaseToken, verifyTokenEmail, async(req,res)=>{
       const {email} = req.query;
-      console.log(email)
+      // console.log(email);
+      // console.log("req header",req.headers.authorization)
       // let query = {email: email};
+                      //common jinis tai upore likhbo middleware hisebe
+                // user er email and token email na mille error dibe
+      // if(email != req.tokenEmail){
+      //   return res.status(403).send({message:"Forbidden Access"})
+      // }
+  
       let query = {};
       if(email) query = {email: email};
                 //sorting
@@ -134,10 +171,15 @@ async function run() {
       const result = await bookingsCollection.insertOne(bookingInfo);
       res.send(result)
     })
-              //booking data get
-    app.get("/bookings", async(req,res)=>{
+              //booking data get (user er email)
+    app.get("/bookings", verifyFirebaseToken,verifyTokenEmail, async(req,res)=>{
      const {email} = req.query;
-      console.log(email)
+      // console.log(email)
+                  //common jinis tai upore likhbo middleware hisebe
+                // user er email and token email na mille error dibe
+      // if(email != req.tokenEmail){
+      //   return res.status(403).send({message:"Forbidden Access"})
+      // }
       // let query = {email: email};
       let query = {};
       if(email) query = {applicant: email};
