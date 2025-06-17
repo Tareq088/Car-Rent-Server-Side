@@ -26,6 +26,13 @@ admin.initializeApp({
   credential: admin.credential.cert(serviceAccount)
 });
               // verify firebase token
+const verifyFbTokenOnly = async(req,res,next)=>{
+  const authHeader = req.headers?.authorization;
+   if(!authHeader || !authHeader.startsWith("Bearer")){
+    return res.status(401).send({message: "Unauthorized access"})
+  }
+  next();
+}
 const verifyFirebaseToken = async(req,res,next) =>{
   const authHeader = req.headers?.authorization;
   if(!authHeader || !authHeader.startsWith("Bearer")){
@@ -59,6 +66,7 @@ async function run() {
               //insert (post) (add car)
     app.post("/cars", async(req,res)=>{
       const car=req.body;
+      // console.log("token here",req.headers.authorization)
       console.log(car);
       const result = await carsCollection.insertOne(car);
       res.send(result)
@@ -137,8 +145,9 @@ async function run() {
       res.send(result)
     })
             // car-details (by id)
-    app.get("/carDetail/:id", async(req,res)=>{
+    app.get("/carDetail/:id",verifyFbTokenOnly, async(req,res)=>{
       const id = req.params.id;
+      // console.log(req.headers.authorization)
       const query= {_id: new ObjectId(id)};
       const result = await carsCollection.findOne(query);
       res.send(result);
